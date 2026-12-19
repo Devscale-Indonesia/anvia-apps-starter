@@ -1,0 +1,20 @@
+{
+  "name": "trading-analyzer",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check",
+    "fmt": "bun fmt",
+    "lint": "bun lint"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
