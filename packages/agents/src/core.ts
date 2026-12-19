@@ -13,7 +13,7 @@ import { defaultTools } from "./tools";
 
 const MAX_TURNS = 75;
 
-export type RunAgentOptions = {
+export interface RunAgentOptions {
   prompt: AgentPrompt;
   model?: CompletionModel;
   instructions?: string;
@@ -21,7 +21,7 @@ export type RunAgentOptions = {
   memory?: AgentMemory;
   session?: MemoryScope;
   abortSignal?: AbortSignal;
-};
+}
 
 export function runAgent(options: RunAgentOptions): AgentStream {
   const agent = new Agent({
