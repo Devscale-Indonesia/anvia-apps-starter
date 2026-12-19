@@ -1,0 +1,22 @@
+{
+  "name": "@repo/agents",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "@anvia/anthropic": "^1.5.2",
+    "@anvia/core": "^1.28.0",
+    "@anvia/openai": "^1.6.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
