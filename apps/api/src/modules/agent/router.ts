@@ -1,3 +1,4 @@
+import { tradingSkills } from "@repo/agents";
 import { Hono } from "hono";
 import { getTitleFromMessages, handleChatStream, store } from "./service";
 
@@ -6,6 +7,14 @@ const DEFAULT_SESSION_ID = "default";
 export const agentRouter = new Hono()
   .get("/", async (c) => c.json(await store.load({ scope: { sessionId: DEFAULT_SESSION_ID } })))
   .post("/", (c) => handleChatStream(c, DEFAULT_SESSION_ID))
+  .get("/skills", (c) =>
+    c.json(
+      tradingSkills.skills.map(({ name, description }) => ({
+        name,
+        description,
+      })),
+    ),
+  )
   .get("/sessions", async (c) => {
     const conversations = await store.inspector.listConversations({ limit: 50 });
     const sessions = await Promise.all(

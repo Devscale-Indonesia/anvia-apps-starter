@@ -12,6 +12,11 @@ export type SessionDetails = {
   messages: Message[];
 };
 
+export type SkillSummary = {
+  name: string;
+  description: string;
+};
+
 export const transport = createHttpClientTransport({ endpoint });
 
 export function createThreadId() {
@@ -40,4 +45,10 @@ export async function getSession(sessionId: string) {
   const response = await fetch(`${endpoint}/sessions/${encodeURIComponent(sessionId)}`);
 
   return (await response.json()) as SessionDetails;
+}
+
+export async function getSkills() {
+  const response = await fetch(`${endpoint}/skills`);
+
+  return (await response.json()) as SkillSummary[];
 }
