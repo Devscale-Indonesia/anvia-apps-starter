@@ -1,36 +1,28 @@
-import { agentToClientStream, parseClientStreamRequest } from "@anvia/client";
-import { DrizzleMemoryStore } from "@anvia/memory-drizzle";
-import { createClientStreamResponse } from "@anvia/server";
-import { runAgent } from "@repo/agents";
-import { db } from "@repo/db";
 import { Hono } from "hono";
+import { getTitleFromMessages, handleChatStream, store } from "./service";
 
-const SESSION_ID = "default";
-
-const store = new DrizzleMemoryStore({ db });
-await store.validate();
+const DEFAULT_SESSION_ID = "default";
 
 export const agentRouter = new Hono()
-  .get("/", async (c) => c.json(await store.load({ scope: { sessionId: SESSION_ID } })))
-  .post("/", async (c) => {
-    const body = parseClientStreamRequest(await c.req.json());
+  .get("/", async (c) => c.json(await store.load({ scope: { sessionId: DEFAULT_SESSION_ID } })))
+  .post("/", (c) => handleChatStream(c, DEFAULT_SESSION_ID))
+  .get("/sessions", async (c) => {
+    const conversations = await store.inspector.listConversations({ limit: 50 });
+    const sessions = await Promise.all(
+      conversations.map(async (conversation) => {
+        const messages = await store.load({ scope: { sessionId: conversation.sessionId } });
+        const title = getTitleFromMessages(messages) ?? conversation.sessionId;
 
-    if (body.type !== "messages") {
-      return c.json({ error: "Only messages requests are supported." }, 400);
-    }
+        return { ...conversation, title };
+      }),
+    );
 
-    const prompt = body.messages.at(-1);
+    return c.json(sessions);
+  })
+  .get("/sessions/:id", async (c) => {
+    const sessionId = c.req.param("id");
+    const messages = await store.load({ scope: { sessionId } });
 
-    if (prompt?.role !== "user") {
-      return c.json({ error: "The last message must be a user message." }, 400);
-    }
-
-    const stream = runAgent({
-      prompt,
-      memory: { store, savePolicy: "turn" },
-      session: { sessionId: SESSION_ID },
-      abortSignal: c.req.raw.signal,
-    });
-
-    return createClientStreamResponse({ events: agentToClientStream({ events: stream }) });
-  });
+    return c.json({ sessionId, messages });
+  })
+  .post("/sessions/:id", (c) => handleChatStream(c, c.req.param("id")));
