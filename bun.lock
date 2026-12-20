@@ -63,6 +63,7 @@
       "dependencies": {
         "@anvia/anthropic": "^1.5.2",
         "@anvia/core": "^1.28.0",
+        "@anvia/extensions": "^0.9.0",
         "@anvia/openai": "^1.6.0",
       },
       "devDependencies": {
@@ -98,6 +99,8 @@
     "@anvia/client": ["@anvia/client@1.12.0", "", { "peerDependencies": { "@anvia/core": "^1.28.0", "@anvia/durable": ">=0.8.0 <2.0.0" }, "optionalPeers": ["@anvia/durable"] }, "sha512-TNH9l6WzOiaM1U9dxJY7b0SczHg/NQkgsIF9zSLq/Rkd/7G76fpP6Gd0nbr9E2HtDnpRONaptINymRZUwsb2JQ=="],
 
     "@anvia/core": ["@anvia/core@1.28.0", "", { "dependencies": { "yaml": "^2.9.1" }, "peerDependencies": { "@valibot/to-json-schema": "^1.8.1", "zod": "^4.6.7" }, "optionalPeers": ["@valibot/to-json-schema"] }, "sha512-Vqp8lPOZ9RWCPHCQcXsQFaeSRTkLax5YYncU/JG/KE+dTwOVYKcHcEyhIQFfD8OrCllMYL2lDyrcQqf1p5JeGQ=="],
+
+    "@anvia/extensions": ["@anvia/extensions@0.9.0", "", { "peerDependencies": { "@anvia/core": "^1.28.0", "quickjs-emscripten": "^0.32.0", "zod": "^4.6.7" }, "optionalPeers": ["quickjs-emscripten"] }, "sha512-KaL+NMQvqsl7W7huq7UawG71JkOS+yJUr7HF8ZTCz2JoogHq8Tu/BmYwD54vRqvwp0t/bs7o3Gl0bzmdROg4eQ=="],
 
     "@anvia/memory-drizzle": ["@anvia/memory-drizzle@1.2.2", "", { "peerDependencies": { "@anvia/core": "^1.27.1", "drizzle-orm": ">=0.45.4 <1.0.0" }, "bin": { "anvia-memory-drizzle": "dist/cli.js" } }, "sha512-keShR0qqk8e9uxWYGO7ht6PrqAsN51AdPMH4/PKbCKsFzLUJ8xW2e60XFlM3B/KZx34lK+1z/aohp729fWVh/A=="],
 

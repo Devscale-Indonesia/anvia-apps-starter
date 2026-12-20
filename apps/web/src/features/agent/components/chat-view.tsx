@@ -1,18 +1,25 @@
 import { useEffect, useRef } from "react";
 import type { ClientTransport } from "@anvia/client";
 import type { Message } from "@anvia/core";
+import { defineComposeUITool, showChart, showTable } from "@anvia/core/ui";
 import {
   ChatProvider,
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  UIChart,
+  UITable,
   initialMessagesFromMemory,
   useChat,
+  useGenerativeUI,
 } from "@anvia/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "./sidebar";
 
 const MAX_TITLE_LENGTH = 60;
+
+const composeUI = defineComposeUITool({ components: [showChart, showTable] });
+const uiTools = [showChart, showTable] as const;
 
 const markdown =
   "prose prose-invert max-w-none text-[15px] leading-6 prose-code:before:content-none prose-code:after:content-none [&_:first-child]:mt-0 [&_:last-child]:mb-0";
@@ -21,6 +28,57 @@ type ChatViewProps = {
   messages: Message[];
   transport: ClientTransport;
 };
+
+function ChatThread() {
+  const { renderToolUI } = useGenerativeUI({
+    tools: uiTools,
+    renderers: {
+      show_chart: (state) =>
+        state.status === "ready" || state.status === "complete" ? (
+          <div className="my-3 rounded-2xl border border-[#3d3d3a] bg-[#1f1e1d] p-4">
+            <UIChart {...state.input} />
+          </div>
+        ) : null,
+      show_table: (state) =>
+        state.status === "ready" || state.status === "complete" ? (
+          <div className="my-3 rounded-2xl border border-[#3d3d3a] bg-[#1f1e1d] p-4">
+            <UITable {...state.input} />
+          </div>
+        ) : null,
+    },
+    compose: {
+      declaration: composeUI,
+      components: uiTools,
+      renderers: {
+        show_chart: (props) => (
+          <div className="rounded-2xl border border-[#3d3d3a] bg-[#1f1e1d] p-4">
+            <UIChart {...props} />
+          </div>
+        ),
+        show_table: (props) => (
+          <div className="rounded-2xl border border-[#3d3d3a] bg-[#1f1e1d] p-4">
+            <UITable {...props} />
+          </div>
+        ),
+      },
+    },
+  });
+
+  return (
+    <ThreadPrimitive.Messages className="space-y-8">
+      <MessagePrimitive.Root className="group data-[role=user]:flex data-[role=user]:justify-end">
+        <MessagePrimitive.Content
+          className={`${markdown} group-data-[role=user]:w-fit group-data-[role=user]:max-w-[85%] group-data-[role=user]:rounded-2xl group-data-[role=user]:bg-[#141413] group-data-[role=user]:px-4 group-data-[role=user]:py-2.5`}
+        >
+          <MessagePrimitive.Markdown />
+          <MessagePrimitive.Parts filter={(part) => part.type === "tool"}>
+            <MessagePrimitive.Tool>{renderToolUI}</MessagePrimitive.Tool>
+          </MessagePrimitive.Parts>
+        </MessagePrimitive.Content>
+      </MessagePrimitive.Root>
+    </ThreadPrimitive.Messages>
+  );
+}
 
 function getFirstUserMessageTitle(
   messages: readonly { role: string; parts: readonly { type: string; text?: string }[] }[],
@@ -79,15 +137,7 @@ export function ChatView({ messages, transport }: ChatViewProps) {
         <ThreadPrimitive.Root className="flex min-w-0 flex-1 flex-col">
           <ThreadPrimitive.Viewport className="flex-1 overflow-y-auto">
             <div className="mx-auto max-w-3xl space-y-8 px-4 pb-12 pt-8">
-              <ThreadPrimitive.Messages className="space-y-8">
-                <MessagePrimitive.Root className="group data-[role=user]:flex data-[role=user]:justify-end">
-                  <MessagePrimitive.Content
-                    className={`${markdown} group-data-[role=user]:w-fit group-data-[role=user]:max-w-[85%] group-data-[role=user]:rounded-2xl group-data-[role=user]:bg-[#141413] group-data-[role=user]:px-4 group-data-[role=user]:py-2.5`}
-                  >
-                    <MessagePrimitive.Markdown />
-                  </MessagePrimitive.Content>
-                </MessagePrimitive.Root>
-              </ThreadPrimitive.Messages>
+              <ChatThread />
               <ThreadPrimitive.Error className="text-sm text-red-400" />
             </div>
           </ThreadPrimitive.Viewport>
